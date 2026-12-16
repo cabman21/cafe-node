@@ -9,6 +9,7 @@ import { OptionError, resolveOptions } from './options.ts';
 import { isTestKey, PaymentError } from './payments.ts';
 import type { PaymentGateway } from './payments.ts';
 import { createSales } from './sales.ts';
+import type { SalesQuery } from './sales.ts';
 import { createShops } from './shops.ts';
 import { businessDate } from './time.ts';
 import type {
@@ -172,6 +173,8 @@ export function createStore({ dbPath = ':memory:', now = () => new Date(), payme
       `SELECT * FROM orders WHERE shop_id = ? AND status IN (${ACTIVE.map(() => '?').join(', ')}) ORDER BY id`,
     ),
     mine: db.prepare('SELECT * FROM orders WHERE customer_token = ? ORDER BY id DESC LIMIT ?'),
+    period: db.prepare('SELECT * FROM orders WHERE business_date BETWEEN ? AND ? ORDER BY id DESC'),
+    periodShop: db.prepare('SELECT * FROM orders WHERE business_date BETWEEN ? AND ? AND shop_id = ? ORDER BY id DESC'),
     setStatus: db.prepare('UPDATE orders SET status = ? WHERE id = ? AND status = ? RETURNING *'),
     soldOut: db.prepare('SELECT shop_id, menu_id FROM sold_out'),
     markSoldOut: db.prepare('INSERT OR IGNORE INTO sold_out (shop_id, menu_id) VALUES (?, ?)'),
@@ -529,6 +532,17 @@ export function createStore({ dbPath = ':memory:', now = () => new Date(), payme
     /** Staff board: the shop's orders not yet completed or canceled, oldest first. */
     listActive(shopId: string): OrderDto[] {
       return (sql.active.all(shopId, ...ACTIVE) as unknown as OrderRow[]).map((r) => toDto(toOrder(r)));
+    },
+
+    /** Orders of business days from..to (one shop or all), newest first, every status. */
+    listOrders({ from, to, shopId }: SalesQuery): OrderDto[] {
+      const rows = shopId === null ? sql.period.all(from, to) : sql.periodShop.all(from, to, shopId);
+      return (rows as unknown as OrderRow[]).map((r) => toDto(toOrder(r)));
+    },
+
+    /** One order, or 404. With `shopId`, only that shop's. */
+    getOrder(id: number, shopId?: string): OrderDto {
+      return toDto(find(id, shopId));
     },
 
     /** This customer's recent orders at any shop, newest first, finished and canceled ones included. */

@@ -8,6 +8,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { createApp } from '../src/app.ts';
 import { withinHours } from '../src/shops.ts';
@@ -52,6 +53,9 @@ async function listen(app: ReturnType<typeof createApp>): Promise<{ server: Serv
 
 const json = { 'Content-Type': 'application/json' };
 
+/** The screens' static files (menu photos), as they are before a build. */
+const PUBLIC_DIR = fileURLToPath(new URL('../web/public', import.meta.url));
+
 function post(at: string, path: string, body: unknown, cookie = ''): Promise<Response> {
   return fetch(at + path, { method: 'POST', headers: { ...json, Cookie: cookie }, body: JSON.stringify(body) });
 }
@@ -69,7 +73,8 @@ async function cookieOf(res: Response): Promise<string> {
 before(async () => {
   // A fresh app with an empty in-memory database on a random free port.
   store = createStore({ now: () => NOON });
-  ({ server, base } = await listen(createApp({ adminPin: ADMIN_PIN, store, log: () => {}, uploadsDir })));
+  // Pages are left out (web/public: photos only); the page tests below bring their own build.
+  ({ server, base } = await listen(createApp({ adminPin: ADMIN_PIN, store, log: () => {}, uploadsDir, webDir: PUBLIC_DIR })));
 
   admin = await cookieOf(await post(base, '/api/admin/login', { pin: ADMIN_PIN }));
   for (const [id, name, pin] of [
@@ -1048,68 +1053,64 @@ test('a new install gets shop "main" with the given PIN', () => {
 
 // ---- pages ----
 
-test('pages are served from the Vite build, with bundled scripts, styles and the brand name', async () => {
-  // dist/client is built by `npm run build` (runs before `npm test`).
-  assert.equal((await fetch(`${base}/menus/placeholder.svg`)).status, 200);
-  for (const path of ['/', '/shops.html', '/orders.html', '/checkout.html']) {
-    const res = await fetch(base + path);
-    assert.equal(res.status, 200, path);
-    const html = await res.text();
-    assert.ok(!html.includes('.ts"'), `${path} still points at a .ts source file`);
-    assert.ok(!html.includes('%VITE_BRAND_NAME%'), `${path}: brand name not filled in`);
-
-    // Every script and stylesheet the page loads must exist.
-    const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1] ?? '');
-    assert.ok(assets.some((a) => a.endsWith('.js')), `${path} has no bundled script`);
-    assert.ok(assets.some((a) => a.endsWith('.css')), `${path} has no bundled stylesheet`);
-    for (const asset of assets) {
-      assert.equal((await fetch(base + asset)).status, 200, asset);
-    }
-  }
-});
-
-test('the staff and HQ console is served at /console, and the old addresses lead there', async () => {
-  // A stand-in for console/out (the real one is built by `npm run build:console`).
-  const dir = mkdtempSync(join(tmpdir(), 'cafe-console-'));
+test('the screens are served at the root from the web build, and the old addresses lead there', async () => {
+  // A stand-in for web/out (the real one is built by `npm run build`).
+  const dir = mkdtempSync(join(tmpdir(), 'cafe-web-'));
   mkdirSync(join(dir, 'staff'));
+  mkdirSync(join(dir, 'menus'));
   mkdirSync(join(dir, '_next', 'static'), { recursive: true });
   const files: [string, string][] = [
-    ['index.html', 'console home'],
+    ['index.html', 'menu page'],
+    ['checkout.html', 'checkout page'],
     ['staff.html', 'order board'],
     ['staff/menus.html', 'sold out'],
     ['404.html', 'not found page'],
+    ['menus/placeholder.svg', '<svg/>'],
     ['_next/static/app.js', 'js'],
   ];
   for (const [file, text] of files) {
     writeFileSync(join(dir, file), text);
   }
-  const other = await listen(createApp({ adminPin: ADMIN_PIN, store, log: () => {}, uploadsDir, consoleDir: dir }));
+  const other = await listen(createApp({ adminPin: ADMIN_PIN, store, log: () => {}, uploadsDir, webDir: dir }));
   try {
     const page = async (path: string) => {
       const res = await fetch(other.base + path);
       return { status: res.status, text: await res.text(), cache: res.headers.get('cache-control') };
     };
-    assert.deepEqual(await page('/console'), { status: 200, text: 'console home', cache: 'no-cache' });
-    assert.equal((await page('/console/staff')).text, 'order board');
-    assert.equal((await page('/console/staff/')).text, 'order board');
-    assert.equal((await page('/console/staff/menus')).text, 'sold out');
+    assert.deepEqual(await page('/'), { status: 200, text: 'menu page', cache: 'no-cache' });
+    assert.equal((await page('/?shop=gangnam')).text, 'menu page');
+    assert.equal((await page('/staff')).text, 'order board');
+    assert.equal((await page('/staff/')).text, 'order board');
+    assert.equal((await page('/staff/menus')).text, 'sold out');
+    assert.equal((await page('/menus/placeholder.svg')).status, 200);
     // Unknown pages and anything that is not a plain page name: the 404 page, never other files.
-    for (const path of ['/console/nope', '/console/staff.html', '/console/..%2Fpackage.json', '/console/%2e%2e/src']) {
+    for (const path of ['/nope', '/staff/nope', '/..%2Fpackage.json', '/%2e%2e/src/app.ts']) {
       assert.deepEqual([path, (await page(path)).status], [path, 404]);
     }
-    const asset = await fetch(`${other.base}/console/_next/static/app.js`);
+    // The API never falls through to the pages.
+    assert.equal((await fetch(`${other.base}/api/nope`)).status, 404);
+    assert.match((await fetch(`${other.base}/api/nope`)).headers.get('content-type') ?? '', /json/);
+
+    const asset = await fetch(`${other.base}/_next/static/app.js`);
     assert.equal(asset.status, 200);
     assert.match(asset.headers.get('cache-control') ?? '', /immutable/);
-    assert.equal((await fetch(`${other.base}/console/_next/static/none.js`)).status, 404);
+    assert.equal((await fetch(`${other.base}/_next/static/none.js`)).status, 404);
 
+    // Printed QR codes, bookmarks and payments in flight from the old pages keep working.
     const moved: [string, string][] = [
-      ['/staff.html', '/console/staff'],
-      ['/admin.html', '/console/admin'],
+      ['/index.html?shop=gangnam', '/?shop=gangnam'],
+      ['/shops.html', '/shops'],
+      ['/orders.html', '/orders'],
+      ['/checkout.html?result=success&paymentKey=k1&orderId=7&amount=4500', '/checkout?result=success&paymentKey=k1&orderId=7&amount=4500'],
+      ['/staff.html', '/staff'],
+      ['/admin.html', '/admin'],
+      ['/console', '/'],
+      ['/console/staff/menus', '/staff/menus'],
+      ['/console/admin', '/admin'],
     ];
     for (const [old, now] of moved) {
       const res = await fetch(other.base + old, { redirect: 'manual' });
-      assert.equal(res.status, 301);
-      assert.equal(res.headers.get('location'), now);
+      assert.deepEqual([old, res.status, res.headers.get('location')], [old, 301, now]);
     }
   } finally {
     other.server.close();
@@ -1117,10 +1118,10 @@ test('the staff and HQ console is served at /console, and the old addresses lead
   }
 
   // Not built yet: says how to build it.
-  const empty = mkdtempSync(join(tmpdir(), 'cafe-console-'));
-  const bare = await listen(createApp({ adminPin: ADMIN_PIN, store, log: () => {}, uploadsDir, consoleDir: empty }));
+  const empty = mkdtempSync(join(tmpdir(), 'cafe-web-'));
+  const bare = await listen(createApp({ adminPin: ADMIN_PIN, store, log: () => {}, uploadsDir, webDir: empty }));
   try {
-    const res = await fetch(`${bare.base}/console/staff`);
+    const res = await fetch(`${bare.base}/staff`);
     assert.equal(res.status, 503);
     assert.match(await res.text(), /npm run build/);
   } finally {

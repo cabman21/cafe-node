@@ -45,11 +45,11 @@ GitHub 등 **비공개** 원격 저장소에 올려 두었다면 (권장):
 git clone https://github.com/계정/cafe-node.git ~/cafe
 ```
 
-아니면 폴더를 직접 복사합니다. `node_modules`, `dist`, `data`, `.env` 는 빼고 복사하세요.
+아니면 폴더를 직접 복사합니다. `node_modules`, `web/node_modules`, `web/.next`, `web/out`, `data`, `.env` 는 빼고 복사하세요.
 
 ```bash
 # 내 PC에서 (예시)
-scp -r package.json package-lock.json src vite.config.ts tsconfig.json Dockerfile .dockerignore compose.yaml Caddyfile .env.example 사용자@서버IP:~/cafe/
+scp -r package.json package-lock.json src web tsconfig.json Dockerfile .dockerignore compose.yaml Caddyfile .env.example 사용자@서버IP:~/cafe/
 ```
 
 2) 서버에서 설정 파일을 만듭니다.
@@ -86,18 +86,18 @@ docker compose logs -f app      # "카페 앱 실행 중" 이 나오면 Ctrl+C
 
 ## 5. 오픈 준비
 
-1. `https://도메인/console/admin` → 본사 PIN으로 로그인
-2. 왼쪽 메뉴 **매장**: 매장을 추가하고(매장마다 직원 PIN), 매장 카드의 **QR 코드** → **PNG 내려받기** → 인쇄해서 테이블·카운터에 붙이기
+1. `https://도메인/admin` → 본사 PIN으로 로그인
+2. 왼쪽 메뉴 **매장**: 매장을 추가하고(매장마다 직원 PIN), 매장 목록의 **QR 코드** 버튼 → **PNG 내려받기** → 인쇄해서 테이블·카운터에 붙이기
    - QR은 반드시 **배포한 https 주소로 접속한 본사 화면**에서 만드세요. 그래야 QR이 실제 주소를 가리킵니다.
 3. 왼쪽 메뉴 **메뉴·가격**, **옵션** 에서 메뉴·가격·사진 확인
-4. 매장 태블릿/PC에서 `https://도메인/console/staff` → 매장 선택 + 직원 PIN → 오른쪽 위 **🔔** 버튼으로 알림음 켜기
+4. 매장 태블릿/PC에서 `https://도메인/staff` → 매장 선택 + 직원 PIN → 오른쪽 위 스피커 버튼으로 알림음 켜기
 5. 휴대폰으로 QR을 찍어 직접 주문해 보고, 직원 화면에 뜨는지 확인
 
 ### 실제 결제로 바꿀 때
 
 1. `.env` 의 토스 키를 운영 키(`live_…`)로 바꾸고 `docker compose up -d` (서버가 "운영 모드 (실제 결제)"라고 로그에 씁니다)
 2. 소액 메뉴로 **실제 결제 1건** → 직원 화면에서 그 주문을 **취소** → 카드 승인 취소(환불) 문자가 오는지 확인
-3. 정산·환불 내역은 토스페이먼츠 상점관리자에서도 볼 수 있습니다. 관리 화면의 **매출** · CSV와 맞춰 보세요.
+3. 정산·환불 내역은 토스페이먼츠 상점관리자에서도 볼 수 있습니다. 본사 화면의 **대시보드** · **주문** CSV와 맞춰 보세요.
 
 ## 6. 업데이트 (새 버전 올리기)
 

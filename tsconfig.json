@@ -1,6 +1,6 @@
 {
   // Server, tests and scripts. Node runs these .ts files directly (it strips the types),
-  // so tsc only checks types: noEmit. Browser code has its own config: src/client/tsconfig.json.
+  // so tsc only checks types: noEmit. The screens (web/) have their own config.
   "compilerOptions": {
     "target": "esnext",
     "module": "nodenext",
@@ -20,6 +20,5 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true
   },
-  "include": ["src", "test", "vite.config.ts"],
-  "exclude": ["src/client"]
+  "include": ["src", "test"]
 }

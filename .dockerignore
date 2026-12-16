@@ -1,10 +1,9 @@
 # Never copied into the image: secrets, local data, build output, dependencies.
 .env
 data
-dist
 node_modules
-console/node_modules
-console/.next
-console/out
+web/node_modules
+web/.next
+web/out
 test
 *.log

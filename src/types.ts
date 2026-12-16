@@ -61,7 +61,7 @@ export interface Menu {
   category: string;
   /** Base price in KRW, before options. */
   price: number;
-  /** Photo URL, served from src/client/public (e.g. /menus/americano.jpg). */
+  /** Photo URL: a file in web/public (e.g. /menus/americano.jpg) or an HQ upload (/uploads/menus/...). */
   image: string;
   description: string;
   badge?: Badge;

@@ -1,6 +1,6 @@
 // Online payment through Toss Payments (토스페이먼츠) payment widget.
 //
-// The customer pays in the Toss widget on /checkout.html. Toss then sends the browser back
+// The customer pays in the Toss widget on /checkout. Toss then sends the browser back
 // with a paymentKey; the server checks the amount and asks Toss to confirm (승인). Money is
 // only taken at that confirm step, so nothing is charged for an order the server refuses.
 // Docs: https://docs.tosspayments.com/guides/v2/payment-widget/integration

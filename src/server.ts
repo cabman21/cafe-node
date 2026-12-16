@@ -3,15 +3,14 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
-import { BUILT_PAGES_DIR, createApp } from './app.ts';
+import { createApp, WEB_DIR } from './app.ts';
 import { createBackups } from './backup.ts';
-import type { PagesMiddleware } from './app.ts';
 import { createTossGateway, isTestKey } from './payments.ts';
 import type { PaymentGateway } from './payments.ts';
 import { createStore } from './store.ts';
 
 const port = Number(process.env.PORT ?? 3000);
-/** `npm run dev` passes --dev: pages come from Vite with hot reload instead of dist/. */
+/** `npm run dev` passes --dev: the screens come from the Next.js dev server (npm run dev:web). */
 const dev = process.argv.includes('--dev');
 
 /** SQLite file with the orders and sold-out menus. Back it up; it is the shop's order history. */
@@ -34,24 +33,7 @@ const adminPin = pinFromEnv('ADMIN_PIN', '본사 관리');
 
 const server = createServer();
 
-let pages: PagesMiddleware | undefined;
-if (dev) {
-  // Loaded only in dev mode; production needs neither Vite nor the TypeScript sources.
-  const { createServer: createViteServer } = await import('vite');
-  const vite = await createViteServer({
-    configFile: fileURLToPath(new URL('../vite.config.ts', import.meta.url)),
-    // Import the config with Node itself. The default loader writes a temporary bundled
-    // copy under node_modules/.vite-temp, which `node --watch` sees as a change and
-    // restarts the server in a loop. Node 22.18+ runs vite.config.ts directly.
-    configLoader: 'native',
-    server: {
-      middlewareMode: { server },
-      // Hot-reload WebSocket on this same server and port (otherwise Vite opens port 24678).
-      ws: { server },
-    },
-  });
-  pages = vite.middlewares;
-} else if (!existsSync(BUILT_PAGES_DIR)) {
+if (!dev && !existsSync(join(WEB_DIR, 'index.html'))) {
   console.error('화면 파일이 없습니다. 먼저 `npm run build`를 실행하거나 `npm start`로 실행해 주세요.');
   process.exit(1);
 }
@@ -81,13 +63,13 @@ if (tossClientKey || tossSecretKey) {
 
 const store = createStore({ dbPath, payments });
 // First start (or an upgraded single-shop database): shop "main" (본점) gets STAFF_PIN.
-// Later shops are added on the HQ screen (/console/admin), each with its own PIN.
+// Later shops are added on the HQ screen (/admin/shops), each with its own PIN.
 if (store.shops.ensureDefault(() => pinFromEnv('STAFF_PIN', '본점 직원'))) {
-  console.log('본점(main) 매장을 준비했습니다. 다른 매장은 본사 화면(/console/admin)에서 추가하세요.');
+  console.log('본점(main) 매장을 준비했습니다. 다른 매장은 본사 화면(/admin/shops)에서 추가하세요.');
 }
 /** Behind HTTPS proxies (e.g. Caddy in compose.yaml): how many to trust. 0 when run directly. */
 const trustProxy = Number(process.env.TRUST_PROXY ?? 0);
-server.on('request', createApp({ adminPin, store, pages, uploadsDir, trustProxy }));
+server.on('request', createApp({ adminPin, store, uploadsDir, trustProxy }));
 
 // A copy of the database and photos once a day (Korea time), kept BACKUP_KEEP_DAYS days.
 // BACKUP_DIR=off turns it off.
@@ -115,6 +97,10 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   });
 }
 server.listen(port, () => {
-  const mode = dev ? '개발 모드 (Vite, 저장하면 화면에 바로 반영)' : '운영 모드 (dist/client)';
-  console.log(`카페 앱 실행 중 [${mode}]: http://localhost:${port}  (직원: /console/staff, 본사: /console/admin)`);
+  if (dev) {
+    console.log(`카페 API 실행 중 [개발 모드]: http://localhost:${port}`);
+    console.log('   화면은 다른 터미널에서 `npm run dev:web` 을 실행하고 http://localhost:3001 로 여세요 (저장하면 바로 반영).');
+  } else {
+    console.log(`카페 앱 실행 중: http://localhost:${port}  (직원: /staff, 본사: /admin)`);
+  }
 });

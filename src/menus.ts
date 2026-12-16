@@ -1,6 +1,6 @@
 // The starting menu, copied into the database the first time it is created (see db.ts).
 // After that the menu lives in the database and HQ changes it on the admin screen
-// (/console/admin); editing this file has no effect on an existing database.
+// (/admin/menus); editing this file has no effect on an existing database.
 import { NONE } from './options.ts';
 import type { AdminMenu, OptionGroup } from './types.ts';
 
@@ -56,7 +56,7 @@ const COFFEE = ['temp', 'size', 'shot', 'syrup'];
 
 type SeedMenu = Omit<AdminMenu, 'active'>;
 
-/** Photos are in src/client/public/menus; sources and licenses in CREDITS.txt there. */
+/** Photos are in web/public/menus; sources and licenses in CREDITS.txt there. */
 export const SEED_MENUS: readonly SeedMenu[] = [
   {
     id: 1, name: '아메리카노', category: '커피', price: 4500, badge: 'BEST', image: '/menus/americano.jpg',
