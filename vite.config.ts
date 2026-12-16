@@ -9,7 +9,8 @@ const envDir = fileURLToPath(new URL('.', import.meta.url));
 const DEFAULT_BRAND_NAME = 'COFFEE NODE';
 
 /**
- * Browser code: src/client (five pages: order, shop choice, my orders, staff, HQ).
+ * Customer pages: src/client (order, shop choice, my orders, payment). The staff and HQ
+ * screens are the Next.js console in console/.
  * - `npm run dev`: served by the Express server through Vite's middleware, with hot reload.
  * - `npm run build`: bundled and minified into dist/client, which Express serves in production.
  * VITE_BRAND_NAME (from .env) fills in %VITE_BRAND_NAME% in the pages.
@@ -28,8 +29,6 @@ export default defineConfig(({ mode }) => {
           index: client('index.html'),
           shops: client('shops.html'),
           orders: client('orders.html'),
-          staff: client('staff.html'),
-          admin: client('admin.html'),
           checkout: client('checkout.html'),
         },
       },

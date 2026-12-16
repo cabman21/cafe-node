@@ -1,7 +1,7 @@
 import express from 'express';
 import type { CookieOptions, ErrorRequestHandler, Express, Request, Response } from 'express';
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { STATUS_CODES } from 'node:http';
 import { basename, join } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -22,6 +22,12 @@ import type { ErrorBody, OrderEvent, StoreEvents } from './types.ts';
 
 /** The pages as bundled by `npm run build` (vite build). */
 export const BUILT_PAGES_DIR = fileURLToPath(new URL('../dist/client', import.meta.url));
+
+/**
+ * The staff and HQ console (Next.js, console/), exported as static pages by `npm run build`.
+ * Served at /console.
+ */
+export const CONSOLE_DIR = fileURLToPath(new URL('../console/out', import.meta.url));
 
 /** Where uploaded menu photos are kept when the app is not told otherwise. */
 export const DEFAULT_UPLOADS_DIR = fileURLToPath(new URL('../data/uploads', import.meta.url));
@@ -44,12 +50,14 @@ const CUSTOMER_TOKEN = 'Customer-Token';
 export type PagesMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
 
 export interface AppOptions {
-  /** HQ PIN for the admin screen (/admin.html): 4 to 12 digits. */
+  /** HQ PIN for the HQ console (/console/admin): 4 to 12 digits. */
   adminPin: string;
   store?: Store;
   log?: (message: string) => void;
   /** Serves the pages. Default: the built files in dist/client. In dev mode: Vite. */
   pages?: PagesMiddleware;
+  /** The built console (staff and HQ screens), served at /console. Default: console/out. */
+  consoleDir?: string;
   /** Folder for menu photos HQ uploads, served at /uploads. Back it up with the database. */
   uploadsDir?: string;
   /**
@@ -117,6 +125,7 @@ export function createApp({
   store = createStore(),
   log = console.log,
   pages,
+  consoleDir = CONSOLE_DIR,
   uploadsDir = DEFAULT_UPLOADS_DIR,
   trustProxy = 0,
 }: AppOptions): Express {
@@ -456,6 +465,11 @@ export function createApp({
   // ---- Uploaded menu photos. Each upload has a new name, so they can be cached for long. ----
   app.use('/uploads', express.static(uploadsDir, { maxAge: '30d', index: false }));
 
+  // ---- Staff and HQ console. The old addresses (bookmarks, notes on the counter) still work. ----
+  app.get('/staff.html', (_req, res) => res.redirect(301, '/console/staff'));
+  app.get('/admin.html', (_req, res) => res.redirect(301, '/console/admin'));
+  app.use('/console', consolePages(consoleDir));
+
   // ---- Pages (after the API, so /api/... never reaches Vite or the static files) ----
   if (pages) app.use(pages);
   else app.use(express.static(BUILT_PAGES_DIR));
@@ -486,4 +500,28 @@ export function createApp({
   app.use(handleError);
 
   return app;
+}
+
+/**
+ * The console's static export: /console/staff/menus is staff/menus.html, /console is
+ * index.html. Scripts and styles under _next have content hashes in their names, so they
+ * are cached for good; the pages are checked again on every visit, so an update shows at once.
+ */
+function consolePages(dir: string): express.Router {
+  const router = express.Router();
+  router.use('/_next', express.static(join(dir, '_next'), { maxAge: '365d', immutable: true, index: false }));
+  router.get('/{*path}', (req, res, next) => {
+    if (!existsSync(join(dir, 'index.html'))) {
+      res.status(503).type('text/plain; charset=utf-8').send('관리 화면이 아직 빌드되지 않았습니다. `npm run build`를 실행해 주세요.');
+      return;
+    }
+    const path = req.path.replace(/\/+$/, '');
+    // Only plain page names: letters, digits, - and / (no dots, so never outside the folder).
+    const page = path === '' ? 'index' : /^(\/[a-z0-9-]+)+$/.test(path) ? path.slice(1) : undefined;
+    const file = page !== undefined && existsSync(join(dir, `${page}.html`)) ? `${page}.html` : undefined;
+    res.set('Cache-Control', 'no-cache');
+    if (file) res.sendFile(file, { root: dir }, (err) => err && next(err));
+    else res.status(404).sendFile('404.html', { root: dir }, (err) => err && next(err));
+  });
+  return router;
 }

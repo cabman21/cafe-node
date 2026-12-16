@@ -7,13 +7,16 @@
 | 손님 | `/` (`/?shop=매장코드`) | 매장 선택, 메뉴·옵션, 장바구니, 매장/포장, 요청사항, 결제 |
 | 내 주문 | `/orders.html` | 픽업 번호, 실시간 진행 상태, 접수 단계 취소(결제 시 자동 환불) |
 | 결제 | `/checkout.html` | 토스페이먼츠 결제위젯 |
-| 직원 | `/staff.html` | 매장 PIN 로그인, 주문 현황판, 품절 관리, 주문 일시중지, 오늘 매출 |
-| 본사 | `/admin.html` | 매출(기간·매장별, CSV), 매장(추가·영업시간·PIN·QR 코드), 메뉴·가격·사진, 옵션 |
+| 직원 | `/console/staff` | 매장 PIN 로그인, 주문 현황판, 품절 관리, 주문 일시중지, 매장 매출 |
+| 본사 | `/console/admin` | 매출(기간·매장별, CSV), 매장(추가·영업시간·PIN·QR 코드), 메뉴·가격·사진, 옵션 |
+
+예전 주소 `/staff.html`, `/admin.html` 은 새 주소로 넘어갑니다.
 
 ## 기술 구성
 
 - **Node.js 22.18+** (TypeScript를 빌드 없이 바로 실행) · **Express 5** · **SQLite** (`node:sqlite`)
-- 화면: TypeScript + Vite (여러 페이지), 실시간 갱신은 Server-Sent Events
+- 손님 화면: TypeScript + Vite (여러 페이지), 실시간 갱신은 Server-Sent Events
+- 직원·본사 화면(`console/`): Next.js 14 + React + Tailwind + rizzui, Isomorphic 관리자 템플릿의 레이아웃·디자인. 정적 파일로 내보내(`console/out`) 같은 서버가 `/console` 에서 제공합니다.
 - 결제: 토스페이먼츠 결제위젯 v2 (키가 없으면 카운터 결제)
 - 배포: Docker Compose + Caddy (HTTPS 자동) — [DEPLOY.md](DEPLOY.md)
 
@@ -21,9 +24,11 @@
 
 ```bash
 npm install
+npm --prefix console install   # 직원·본사 화면(Next.js) 패키지
 cp .env.example .env      # PIN 등을 채우세요 (설명은 파일 안에)
-npm start                 # 화면 빌드 후 http://localhost:3000
-npm run dev               # 개발 모드: 저장하면 화면에 바로 반영
+npm start                 # 화면 빌드 후 http://localhost:3000 (직원·본사: /console)
+npm run dev               # 개발 모드: 손님 화면을 저장하면 바로 반영
+npm run dev:console       # 직원·본사 화면 개발: http://localhost:3001/console (API는 3000번 서버로)
 ```
 
 `.env` 에 `ADMIN_PIN`, `STAFF_PIN` 이 없으면 실행할 때마다 임시 PIN을 만들어 화면에 출력합니다.

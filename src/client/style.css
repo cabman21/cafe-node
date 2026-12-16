@@ -19,7 +19,7 @@
 
 * { box-sizing: border-box; }
 
-/* `hidden` must win over any display rule below (e.g. .board { display: grid }). */
+/* `hidden` must win over any display rule below. */
 [hidden] { display: none !important; }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -222,66 +222,3 @@ dialog.sheet[open] { display: flex; flex-direction: column; animation: up .2s ea
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-/* ---------------------------------------------------------------- sales report (HQ and staff) */
-.sales-filters { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 8px; }
-.sales-filters .presets { display: flex; flex-wrap: wrap; gap: 4px; }
-.sales-filters .presets button { padding: 7px 12px; font-size: 14px; background: var(--soft); color: var(--text); font-weight: 600; }
-.sales-filters .presets button[aria-pressed="true"] { background: var(--brand); color: #fff; }
-.sales-filters input[type="date"], .sales-filters select { font: inherit; font-size: 14px; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); }
-.period { font-size: 14px; color: var(--muted); margin: 4px 0 14px; }
-
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
-.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
-.stat .label { font-size: 13px; color: var(--muted); font-weight: 600; }
-.stat .value { font-size: 26px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.stat .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-.empty-sales { text-align: center; color: var(--muted); padding: 10px 0 4px; }
-
-.panels { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
-@media (max-width: 760px) { .panels { grid-template-columns: 1fr; } }
-.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px; min-width: 0; }
-.panel h3 { font-size: 16px; margin: 0 0 12px; }
-.panel h3 small { font-weight: 500; font-size: 12px; }
-
-.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
-.tbl th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.tbl td { padding: 8px; border-bottom: 1px solid var(--line); }
-.tbl tr:last-child td { border-bottom: 0; }
-.tbl .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tbl .share-col { width: 28%; white-space: nowrap; }
-.share { display: inline-block; vertical-align: middle; width: calc(100% - 44px); height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; }
-.share span { display: block; height: 100%; background: var(--brand); border-radius: 4px; }
-.share-col .num { display: inline-block; width: 38px; font-size: 12px; color: var(--muted); }
-
-/* Bar chart: thin bars with rounded tops on a recessive grid; tooltip on hover or keyboard focus. */
-.chart { margin: 0; }
-.chart .plot { position: relative; height: 180px; margin: 18px 0 22px 44px; }
-/* Grid line across the plot, its value on the left. */
-.chart .grid-lines span { position: absolute; left: -44px; right: 0; display: block; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 0; }
-.chart .grid-lines span:last-child { border-top-color: #cfc5ba; }
-.chart .bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; align-items: end; }
-.chart .bar-col { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; outline: none; cursor: default; }
-.chart .bar { width: min(70%, 28px); min-height: 0; background: var(--brand); border-radius: 4px 4px 0 0; }
-.chart .bar-col:hover .bar, .chart .bar-col:focus .bar { background: var(--accent); }
-.chart .tick { position: absolute; top: calc(100% + 4px); font-size: 11px; color: var(--muted); white-space: nowrap; }
-.chart .peak { position: absolute; transform: translateY(-4px); font-size: 11px; font-weight: 700; color: var(--text); white-space: nowrap; }
-.chart .bar-col:hover::after, .chart .bar-col:focus::after {
-  content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 2;
-  background: var(--text); color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 8px; white-space: nowrap; pointer-events: none;
-}
-.chart .bar-col:first-child:hover::after, .chart .bar-col:first-child:focus::after { left: 0; transform: none; }
-.chart .bar-col:last-child:hover::after, .chart .bar-col:last-child:focus::after { left: auto; right: 0; transform: none; }
-.as-table summary { font-size: 13px; color: var(--muted); cursor: pointer; }
-.as-table .tbl { margin-top: 8px; }
-.stat .value { white-space: nowrap; }
-@media (max-width: 560px) {
-  .stats { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .stat { padding: 12px; }
-  .stat .value { font-size: 20px; }
-  .panel { padding: 14px 12px; }
-  /* Narrow tables: keep the numbers, drop the share bars and category tags. */
-  .tbl { font-size: 13px; }
-  .tbl td, .tbl th { padding: 7px 5px; }
-  .tbl .share, .tbl td small { display: none; }
-  .tbl .share-col { width: auto; text-align: right; }
-}

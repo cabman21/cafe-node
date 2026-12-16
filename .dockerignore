@@ -3,5 +3,8 @@
 data
 dist
 node_modules
+console/node_modules
+console/.next
+console/out
 test
 *.log

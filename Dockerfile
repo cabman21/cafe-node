@@ -1,12 +1,13 @@
 # Cafe ordering app. Built and run by compose.yaml (see DEPLOY.md).
 
-# ---- build the pages (needs the dev tools: Vite, TypeScript, qrcode) ----
+# ---- build the customer pages (Vite) and the staff/HQ console (Next.js, static export) ----
 FROM node:26-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+COPY console/package.json console/package-lock.json ./console/
+RUN npm ci && npm --prefix console ci
 COPY . .
-# The brand name is written into the pages when they are built.
+# The brand name is written into the pages and the console when they are built.
 ARG VITE_BRAND_NAME="COFFEE NODE"
 ENV VITE_BRAND_NAME=$VITE_BRAND_NAME
 RUN npm run build
@@ -18,6 +19,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/console/out ./console/out
 COPY src ./src
 # Database, uploaded photos and daily backups, in one volume. Not run as root.
 RUN mkdir -p /data && chown node:node /data

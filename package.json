@@ -6,13 +6,16 @@
   "type": "module",
   "main": "src/server.ts",
   "scripts": {
-    "build": "vite build --configLoader native",
+    "build:pages": "vite build --configLoader native",
+    "build:console": "npm --prefix console run build",
+    "build": "npm run build:pages && npm run build:console",
     "prestart": "npm run build",
     "start": "node --env-file-if-exists=.env src/server.ts",
     "dev": "node --env-file-if-exists=.env --watch src/server.ts --dev",
-    "pretest": "npm run build",
+    "dev:console": "npm --prefix console run dev",
+    "pretest": "npm run build:pages",
     "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc && tsc -p src/client",
+    "typecheck": "tsc && tsc -p src/client && npm --prefix console run typecheck",
     "check": "npm run typecheck && npm test"
   },
   "engines": {
@@ -24,8 +27,6 @@
   "devDependencies": {
     "@types/express": "5.0.6",
     "@types/node": "26.6.12",
-    "@types/qrcode": "1.5.6",
-    "qrcode": "1.5.4",
     "typescript": "7.0.2",
     "vite": "8.4.2"
   }

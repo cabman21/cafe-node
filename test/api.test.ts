@@ -3,7 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -1051,7 +1051,7 @@ test('a new install gets shop "main" with the given PIN', () => {
 test('pages are served from the Vite build, with bundled scripts, styles and the brand name', async () => {
   // dist/client is built by `npm run build` (runs before `npm test`).
   assert.equal((await fetch(`${base}/menus/placeholder.svg`)).status, 200);
-  for (const path of ['/', '/shops.html', '/orders.html', '/staff.html', '/admin.html']) {
+  for (const path of ['/', '/shops.html', '/orders.html', '/checkout.html']) {
     const res = await fetch(base + path);
     assert.equal(res.status, 200, path);
     const html = await res.text();
@@ -1065,5 +1065,66 @@ test('pages are served from the Vite build, with bundled scripts, styles and the
     for (const asset of assets) {
       assert.equal((await fetch(base + asset)).status, 200, asset);
     }
+  }
+});
+
+test('the staff and HQ console is served at /console, and the old addresses lead there', async () => {
+  // A stand-in for console/out (the real one is built by `npm run build:console`).
+  const dir = mkdtempSync(join(tmpdir(), 'cafe-console-'));
+  mkdirSync(join(dir, 'staff'));
+  mkdirSync(join(dir, '_next', 'static'), { recursive: true });
+  const files: [string, string][] = [
+    ['index.html', 'console home'],
+    ['staff.html', 'order board'],
+    ['staff/menus.html', 'sold out'],
+    ['404.html', 'not found page'],
+    ['_next/static/app.js', 'js'],
+  ];
+  for (const [file, text] of files) {
+    writeFileSync(join(dir, file), text);
+  }
+  const other = await listen(createApp({ adminPin: ADMIN_PIN, store, log: () => {}, uploadsDir, consoleDir: dir }));
+  try {
+    const page = async (path: string) => {
+      const res = await fetch(other.base + path);
+      return { status: res.status, text: await res.text(), cache: res.headers.get('cache-control') };
+    };
+    assert.deepEqual(await page('/console'), { status: 200, text: 'console home', cache: 'no-cache' });
+    assert.equal((await page('/console/staff')).text, 'order board');
+    assert.equal((await page('/console/staff/')).text, 'order board');
+    assert.equal((await page('/console/staff/menus')).text, 'sold out');
+    // Unknown pages and anything that is not a plain page name: the 404 page, never other files.
+    for (const path of ['/console/nope', '/console/staff.html', '/console/..%2Fpackage.json', '/console/%2e%2e/src']) {
+      assert.deepEqual([path, (await page(path)).status], [path, 404]);
+    }
+    const asset = await fetch(`${other.base}/console/_next/static/app.js`);
+    assert.equal(asset.status, 200);
+    assert.match(asset.headers.get('cache-control') ?? '', /immutable/);
+    assert.equal((await fetch(`${other.base}/console/_next/static/none.js`)).status, 404);
+
+    const moved: [string, string][] = [
+      ['/staff.html', '/console/staff'],
+      ['/admin.html', '/console/admin'],
+    ];
+    for (const [old, now] of moved) {
+      const res = await fetch(other.base + old, { redirect: 'manual' });
+      assert.equal(res.status, 301);
+      assert.equal(res.headers.get('location'), now);
+    }
+  } finally {
+    other.server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+
+  // Not built yet: says how to build it.
+  const empty = mkdtempSync(join(tmpdir(), 'cafe-console-'));
+  const bare = await listen(createApp({ adminPin: ADMIN_PIN, store, log: () => {}, uploadsDir, consoleDir: empty }));
+  try {
+    const res = await fetch(`${bare.base}/console/staff`);
+    assert.equal(res.status, 503);
+    assert.match(await res.text(), /npm run build/);
+  } finally {
+    bare.server.close();
+    rmSync(empty, { recursive: true, force: true });
   }
 });

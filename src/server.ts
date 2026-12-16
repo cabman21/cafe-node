@@ -81,9 +81,9 @@ if (tossClientKey || tossSecretKey) {
 
 const store = createStore({ dbPath, payments });
 // First start (or an upgraded single-shop database): shop "main" (본점) gets STAFF_PIN.
-// Later shops are added on the HQ screen (/admin.html), each with its own PIN.
+// Later shops are added on the HQ screen (/console/admin), each with its own PIN.
 if (store.shops.ensureDefault(() => pinFromEnv('STAFF_PIN', '본점 직원'))) {
-  console.log('본점(main) 매장을 준비했습니다. 다른 매장은 본사 화면(/admin.html)에서 추가하세요.');
+  console.log('본점(main) 매장을 준비했습니다. 다른 매장은 본사 화면(/console/admin)에서 추가하세요.');
 }
 /** Behind HTTPS proxies (e.g. Caddy in compose.yaml): how many to trust. 0 when run directly. */
 const trustProxy = Number(process.env.TRUST_PROXY ?? 0);
@@ -116,5 +116,5 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
 }
 server.listen(port, () => {
   const mode = dev ? '개발 모드 (Vite, 저장하면 화면에 바로 반영)' : '운영 모드 (dist/client)';
-  console.log(`카페 앱 실행 중 [${mode}]: http://localhost:${port}  (직원: /staff.html, 본사: /admin.html)`);
+  console.log(`카페 앱 실행 중 [${mode}]: http://localhost:${port}  (직원: /console/staff, 본사: /console/admin)`);
 });

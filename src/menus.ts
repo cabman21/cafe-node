@@ -1,6 +1,6 @@
 // The starting menu, copied into the database the first time it is created (see db.ts).
 // After that the menu lives in the database and HQ changes it on the admin screen
-// (/admin.html); editing this file has no effect on an existing database.
+// (/console/admin); editing this file has no effect on an existing database.
 import { NONE } from './options.ts';
 import type { AdminMenu, OptionGroup } from './types.ts';
 
