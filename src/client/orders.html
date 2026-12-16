@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4a2f1d">
+  <title>%VITE_BRAND_NAME% - 내 주문</title>
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    main { max-width: 640px; margin: 0 auto; padding: 16px; }
+    h2 { font-size: 16px; color: var(--muted); margin: 24px 0 10px; }
+    h2:first-child { margin-top: 4px; }
+
+    .order {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+    .order.highlight { border: 2px solid var(--brand); }
+    .order.READY { border: 2px solid var(--ready); background: #eefaf3; }
+
+    .order .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .pickup { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .pickup b { display: block; font-size: 40px; line-height: 1.1; color: var(--text); letter-spacing: .04em; }
+    .order.READY .pickup b { color: var(--ready); }
+    .order .meta { text-align: right; font-size: 13px; }
+    .order .meta .shop-name { color: var(--text); font-size: 14px; }
+    .order .msg { font-weight: 700; margin: 10px 0 12px; }
+    .order.READY .msg { color: var(--ready); font-size: 18px; }
+
+    .items { list-style: none; margin: 12px 0 0; padding: 0; }
+    .items li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px dashed var(--line); }
+    .items .opts { display: block; font-size: 13px; color: var(--muted); }
+    .items .price { white-space: nowrap; }
+    .memo-line { font-size: 14px; margin-top: 8px; }
+    .order .total { display: flex; justify-content: space-between; font-weight: 800; margin-top: 10px; }
+    .order .actions { margin-top: 12px; text-align: right; }
+    .order .actions button { font-size: 14px; padding: 8px 14px; }
+
+    /* 4-step progress: 접수 → 제조중 → 픽업대기 → 완료 */
+    .steps { display: flex; gap: 6px; }
+    .steps span {
+      flex: 1;
+      text-align: center;
+      font-size: 13px;
+      padding: 7px 0;
+      border-radius: 8px;
+      background: var(--soft);
+      color: var(--muted);
+    }
+    .steps span.done { background: #ddcfc2; color: var(--text); }
+    .steps span.now { background: var(--brand); color: #fff; font-weight: 700; }
+    .order.READY .steps span.now { background: var(--ready); }
+
+    .past .order { padding: 14px 18px; opacity: .8; }
+    .past .pickup b { font-size: 22px; }
+    .order.CANCELED .msg { color: var(--received); }
+
+    .empty { text-align: center; padding: 48px 0; }
+    .empty .primary { display: inline-block; text-decoration: none; margin-top: 12px; }
+  </style>
+</head>
+<body>
+<header class="top">
+  <h1><a href="/">%VITE_BRAND_NAME%</a></h1>
+  <a class="pill-link" href="/">+ 메뉴 더 담기</a>
+</header>
+
+<main>
+  <div id="list"><p class="muted">주문을 불러오는 중…</p></div>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="./orders.ts"></script>
+</body>
+</html>

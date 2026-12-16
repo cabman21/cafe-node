@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4a2f1d">
+  <title>%VITE_BRAND_NAME% - 주문하기</title>
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+    .shopbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 16px 0 4px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+    .shopbar .where { min-width: 0; }
+    .shopbar .label { font-size: 12px; }
+    .shopbar .name { font-weight: 800; font-size: 17px; }
+    .shopbar .sub { font-size: 13px; }
+    .shopbar a { flex: none; font-size: 14px; font-weight: 700; color: var(--brand); }
+    .closed {
+      margin: 8px 0 0;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      background: #fbefee;
+      color: var(--received);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* Category tabs, stuck under the header while scrolling. */
+    .tabs {
+      position: sticky;
+      top: 52px;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 16px;
+      margin: 0 -16px;
+      background: var(--bg);
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button {
+      flex: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-weight: 600;
+    }
+    .tabs button[aria-current="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+    section.category { scroll-margin-top: 112px; padding-top: 8px; }
+    section.category h2 { font-size: 18px; margin: 8px 0 12px; }
+
+    .menus {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 640px) { .menus { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 920px) { .menus { grid-template-columns: repeat(4, 1fr); } }
+
+    .menu {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      transition: box-shadow .15s, transform .15s;
+    }
+    .menu:hover:not(:disabled) { box-shadow: var(--shadow); transform: translateY(-2px); }
+    .menu:disabled { opacity: 1; }
+    .menu .photo {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      object-fit: cover;
+      background: var(--soft);
+    }
+    .menu .info { padding: 10px 12px 14px; }
+    .menu .name { font-weight: 700; font-size: 15px; margin: 4px 0 2px; }
+    .menu .price { font-weight: 700; color: var(--brand); }
+    .menu .tag { position: absolute; top: 10px; left: 10px; }
+    .menu .soldout {
+      position: absolute;
+      inset: 0 0 auto 0;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, .6);
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--text);
+    }
+    .menu:disabled .photo { filter: grayscale(1); }
+
+    /* Product detail sheet */
+    .detail-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px 20px 0 0; }
+    @media (min-width: 640px) { .detail-photo { aspect-ratio: 16 / 9; } }
+    .detail-title { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; }
+    .detail-title h2 { margin: 0; font-size: 21px; }
+    .detail-desc { margin: 0 0 4px; }
+    .detail-base { font-weight: 700; font-size: 17px; }
+    fieldset.group { border: none; margin: 18px 0 0; padding: 0; }
+    fieldset.group legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+    fieldset.group legend small { font-weight: 500; color: var(--muted); margin-left: 6px; }
+    .qty-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+    .detail-close { position: absolute; top: 12px; right: 12px; background: rgba(255, 255, 255, .9); }
+
+    /* Cart sheet */
+    .line { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .line img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: none; background: var(--soft); }
+    .line .body { flex: 1; min-width: 0; }
+    .line .name { font-weight: 700; }
+    .line .opts { font-size: 13px; color: var(--muted); }
+    .line .row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .line .remove { font-size: 13px; color: var(--muted); padding: 4px; }
+    .line.unavailable .name::after { content: " (품절)"; color: var(--received); }
+    .field { margin-top: 18px; }
+    .field > b { display: block; margin-bottom: 8px; }
+    .memo { width: 100%; padding: 12px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; }
+    .memo-count { text-align: right; font-size: 12px; }
+    .sum { display: flex; justify-content: space-between; font-weight: 800; font-size: 18px; margin: 18px 0 6px; }
+    .pay-note { font-size: 13px; margin: 0; }
+    .empty-cart { text-align: center; padding: 32px 0; }
+
+    /* Bottom cart bar */
+    .cartbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--bg) 70%, transparent);
+    }
+    .cartbar button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      box-shadow: var(--shadow);
+    }
+    .cartbar .count {
+      background: #fff;
+      color: var(--brand);
+      border-radius: 999px;
+      min-width: 26px;
+      padding: 0 8px;
+      font-weight: 800;
+    }
+    .cartbar[hidden] { display: none; }
+  </style>
+</head>
+<body>
+<header class="top">
+  <h1><a href="/">%VITE_BRAND_NAME%</a></h1>
+  <a class="pill-link" href="/orders.html">내 주문<span id="activeCount"></span></a>
+</header>
+
+<main class="wrap">
+  <div class="shopbar">
+    <div class="where">
+      <div class="label muted">픽업 매장</div>
+      <div class="name" id="shopName">…</div>
+      <div class="sub muted" id="shopSub"></div>
+    </div>
+    <a href="/shops.html">매장 변경</a>
+  </div>
+  <p class="closed" id="closed" hidden></p>
+  <nav class="tabs" id="tabs" aria-label="메뉴 분류"></nav>
+  <div id="menus"><p class="muted">메뉴를 불러오는 중…</p></div>
+</main>
+
+<footer class="credits muted"><a href="/menus/CREDITS.txt" target="_blank" rel="noopener">메뉴 사진 출처 및 라이선스</a></footer>
+
+<div class="cartbar" id="cartbar" hidden>
+  <button class="primary" id="cartOpen">
+    <span><span class="count" id="cartCount">0</span> 장바구니 보기</span>
+    <span class="price" id="cartTotal">0원</span>
+  </button>
+</div>
+
+<!-- Product detail: options and quantity -->
+<dialog class="sheet" id="detail" aria-labelledby="detailName">
+  <form method="dialog" id="detailForm" style="display: contents">
+    <div class="sheet-body" id="detailBody" style="padding-top: 0; position: relative"></div>
+    <div class="sheet-foot">
+      <button class="primary" id="addBtn" type="submit" value="add">담기</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Cart and checkout -->
+<dialog class="sheet" id="cart" aria-labelledby="cartTitle">
+  <div class="sheet-head">
+    <h2 id="cartTitle">장바구니</h2>
+    <button class="close" id="cartClose" aria-label="닫기">✕</button>
+  </div>
+  <div class="sheet-body">
+    <div id="cartLines"></div>
+    <div id="checkout">
+      <div class="field">
+        <b>드시고 가세요? 가져가세요?</b>
+        <div class="seg" role="radiogroup">
+          <label><input type="radio" name="orderType" value="TAKEOUT" checked><span>포장</span></label>
+          <label><input type="radio" name="orderType" value="DINE_IN"><span>매장</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <b><label for="memo">요청사항</label> <small class="muted">(선택)</small></b>
+        <input class="memo" id="memo" maxlength="50" placeholder="예) 얼음 적게, 덜 달게" autocomplete="off">
+        <div class="memo-count muted"><span id="memoCount">0</span>/50</div>
+      </div>
+      <div class="sum"><span>결제 예정 금액</span><span class="price" id="sum">0원</span></div>
+      <p class="pay-note muted"><b id="payShop"></b> 카운터에서 주문번호를 말하고 결제한 뒤 받아 가세요.</p>
+    </div>
+  </div>
+  <div class="sheet-foot">
+    <button class="primary" id="orderBtn" disabled>주문하기</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="./index.ts"></script>
+</body>
+</html>

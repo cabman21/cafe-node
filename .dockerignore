@@ -1,0 +1,7 @@
+# Never copied into the image: secrets, local data, build output, dependencies.
+.env
+data
+dist
+node_modules
+test
+*.log

@@ -1,0 +1,25 @@
+{
+  // Server, tests and scripts. Node runs these .ts files directly (it strips the types),
+  // so tsc only checks types: noEmit. Browser code has its own config: src/client/tsconfig.json.
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "noEmit": true,
+
+    // Only TypeScript syntax that Node can strip away: no enum, namespace or
+    // constructor parameter properties.
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true
+  },
+  "include": ["src", "test", "vite.config.ts"],
+  "exclude": ["src/client"]
+}

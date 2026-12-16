@@ -1,0 +1,66 @@
+메뉴 사진 출처 및 라이선스 / Menu photo credits
+
+모든 사진은 Wikimedia Commons에서 가져왔으며, 웹용으로 축소된 버전입니다(사진 내용은 바꾸지 않음).
+All photos are from Wikimedia Commons, used as resized copies (content unchanged).
+CC BY / CC BY-SA 사진은 아래 저작자 표시가 필요합니다. CC BY-SA 사진은 같은 라이선스로 재배포해야 합니다.
+
+아메리카노 (americano.jpg)
+  원본/Source: A small cup of coffee.JPG
+  저작자/Author: Julius Schorzman
+  라이선스/License: CC BY-SA 2.0 - https://creativecommons.org/licenses/by-sa/2.0
+  https://commons.wikimedia.org/wiki/File:A_small_cup_of_coffee.JPG
+
+카페라떼 (cafe-latte.jpg)
+  원본/Source: Caffe Latte cup.jpg
+  저작자/Author: Maksym Kozlenko
+  라이선스/License: CC BY-SA 4.0 - https://creativecommons.org/licenses/by-sa/4.0
+  https://commons.wikimedia.org/wiki/File:Caffe_Latte_cup.jpg
+
+바닐라라떼 (vanilla-latte.jpg)
+  원본/Source: Vanilla Latte.jpg
+  저작자/Author: Aldiperkasa
+  라이선스/License: CC BY 4.0 - https://creativecommons.org/licenses/by/4.0
+  https://commons.wikimedia.org/wiki/File:Vanilla_Latte.jpg
+
+카라멜마끼아또 (caramel-macchiato.jpg)
+  원본/Source: Caffe-Latte-Prague.JPG
+  저작자/Author: Tamorlan
+  라이선스/License: CC BY 3.0 - https://creativecommons.org/licenses/by/3.0
+  https://commons.wikimedia.org/wiki/File:Caffe-Latte-Prague.JPG
+
+콜드브루 (cold-brew.jpg)
+  원본/Source: Japanese iced coffee - 01.jpg
+  저작자/Author: Quercus acuta
+  라이선스/License: CC BY-SA 4.0 - https://creativecommons.org/licenses/by-sa/4.0
+  https://commons.wikimedia.org/wiki/File:Japanese_iced_coffee_-_01.jpg
+
+녹차라떼 (green-tea-latte.jpg)
+  원본/Source: Green tea latte.jpg
+  저작자/Author: Aliko Sunawang
+  라이선스/License: CC0 - http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  https://commons.wikimedia.org/wiki/File:Green_tea_latte.jpg
+
+초코라떼 (choco-latte.jpg)
+  원본/Source: Hot chocolate (1).jpg
+  저작자/Author: Jo Anslow from Cambridge
+  라이선스/License: CC BY-SA 2.0 - https://creativecommons.org/licenses/by-sa/2.0
+  https://commons.wikimedia.org/wiki/File:Hot_chocolate_(1).jpg
+
+레몬에이드 (lemonade.jpg)
+  원본/Source: Lemonade 2.jpg
+  저작자/Author: Shisma
+  라이선스/License: CC BY 4.0 - https://creativecommons.org/licenses/by/4.0
+  https://commons.wikimedia.org/wiki/File:Lemonade_2.jpg
+
+치즈케이크 (cheesecake.jpg)
+  원본/Source: Cheesecake slice (Los Angeles) July 2023.jpg
+  저작자/Author: Benoît Prieur
+  라이선스/License: CC0 - http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  https://commons.wikimedia.org/wiki/File:Cheesecake_slice_(Los_Angeles)_July_2023.jpg
+
+크루아상 (croissant.jpg)
+  원본/Source: Croissants au beurre (18953292873).jpg
+  저작자/Author: Herry Wibisono (herryway)
+  라이선스/License: CC0 - http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  https://commons.wikimedia.org/wiki/File:Croissants_au_beurre_(18953292873).jpg
+

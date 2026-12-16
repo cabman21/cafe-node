@@ -1,0 +1,12 @@
+# HTTPS for the domain in .env (DOMAIN). Caddy gets the certificate from Let's Encrypt and
+# renews it; ports 80 and 443 must be open and the domain must point at this server.
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		# Browsers use https only for this site from now on.
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	# Live order updates (Server-Sent Events) are passed on at once.
+	reverse_proxy app:3000
+}

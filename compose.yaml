@@ -1,0 +1,44 @@
+# Production: the app behind Caddy, which gets and renews the HTTPS certificate by itself.
+#   docker compose up -d --build      start (or update after changing the code)
+#   docker compose logs -f app        see the app's log
+# Settings come from .env (see .env.example and DEPLOY.md).
+services:
+  app:
+    build:
+      context: .
+      args:
+        VITE_BRAND_NAME: ${VITE_BRAND_NAME:-COFFEE NODE}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_PATH: /data/cafe.db
+      PORT: "3000"
+      # Caddy is in front: trust its X-Forwarded-* headers (customer address, https).
+      TRUST_PROXY: "1"
+    volumes:
+      - cafe_data:/data
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?.env에 DOMAIN=주문앱.도메인 을 넣어 주세요}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  # Orders, menu, shops, photos and daily backups. Keep it; copy the backups elsewhere too.
+  cafe_data:
+  # HTTPS certificates.
+  caddy_data:
+  caddy_config:

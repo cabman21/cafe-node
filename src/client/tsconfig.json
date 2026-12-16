@@ -1,0 +1,24 @@
+{
+  // Browser code. Vite bundles it (`npm run build`) and serves it in dev mode;
+  // tsc only checks types (`npm run typecheck`).
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    // Vite's browser-side types (import.meta.hot etc.); no Node.js types: this runs in the browser.
+    "types": ["vite/client"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true
+  },
+  // ../types.ts holds the API types shared with the server; ../options.ts the option prices; ../labels.ts the Korean labels.
+  "include": ["./*.ts", "../types.ts", "../options.ts", "../labels.ts"]
+}
